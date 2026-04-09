@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>StudyBuddy</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Epilogue:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+:root{
+  --bg:#080810;--bg2:#0f0f1a;--bg3:#161625;--bg4:#1d1d2e;--bg5:#252538;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--border3:rgba(255,255,255,0.18);
+  --text:#eeeaf8;--text2:#b8b4cc;--text3:#7a7690;--text4:#4a4660;
+  --green:#a8ff57;--green-d:rgba(168,255,87,0.12);--green-s:rgba(168,255,87,0.06);
+  --blue:#57b8ff;--blue-d:rgba(87,184,255,0.12);
+  --purple:#a857ff;--purple-d:rgba(168,87,255,0.12);
+  --orange:#ff8c57;--orange-d:rgba(255,140,87,0.12);
+  --pink:#ff57b8;--pink-d:rgba(255,87,184,0.12);
+  --cyan:#57ffe8;--cyan-d:rgba(87,255,232,0.12);
+  --gold:#ffd557;--gold-d:rgba(255,213,87,0.12);
+  --red:#ff5757;--red-d:rgba(255,87,87,0.12);
+  --r:16px;--r2:11px;--r3:7px;
+  --nav-h:52px;
+  --font:'Syne',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+
+body{font-family:'Epilogue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:1;}
+
+.amb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;}
+.amb-1{width:600px;height:600px;background:radial-gradient(circle,rgba(168,255,87,0.04),transparent 70%);top:-200px;right:-100px;}
+.amb-2{width:500px;height:500px;background:radial-gradient(circle,rgba(168,87,255,0.04),transparent 70%);bottom:-100px;left:-100px;}
+.amb-3{width:300px;height:300px;background:radial-gradient(circle,rgba(87,184,255,0.03),transparent 70%);top:40%;left:40%;}
+
+.page{display:none;min-height:100vh;position:relative;z-index:1;}
+.page.on{display:block;}
+
+/* Top Nav */
+#topnav{
+  position:fixed;top:0;left:0;right:0;z-index:600;height:calc(var(--nav-h) + env(safe-area-inset-top));
+  display:flex;align-items:center;padding:env(safe-area-inset-top) 20px 0;gap:0;
+  background:rgba(8,8,16,0.8);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:9px;cursor:pointer;}
+.logo-mark{
+  width:28px;height:28px;border-radius:7px;background:var(--green);
+  display:grid;place-items:center;font-family:var(--font);font-weight:800;font-size:12px;color:var(--bg);
+}
+.logo-text{font-family:var(--font);font-weight:800;font-size:0.95rem;letter-spacing:-0.02em;}
+.topnav-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.role-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:0.7rem;font-weight:700;border:1px solid var(--border2);color:var(--text2);}
+
+/* Mobile Tabbar */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:650;height:calc(62px + env(safe-area-inset-bottom));
+  background:rgba(8,8,16,0.92);backdrop-filter:blur(18px);
+  border-top:1px solid var(--border);display:none;align-items:center;justify-content:space-around;
+  padding:6px 12px calc(6px + env(safe-area-inset-bottom));gap:6px;
+}
+.tab-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  color:var(--text3);background:none;border:none;font-size:0.68rem;font-weight:700;cursor:pointer;
+}
+.tab-item .ti-ico{font-size:0.9rem;opacity:0.9;}
+.tab-item.on{color:var(--green);}
+
+/* Layout */
+#page-app{padding-top:calc(var(--nav-h) + env(safe-area-inset-top));}
+.app-shell{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - var(--nav-h) - env(safe-area-inset-top));}
+.sidebar{
+  background:var(--bg2);border-right:1px solid var(--border);
+  padding:16px 10px;display:flex;flex-direction:column;
+  position:sticky;top:calc(var(--nav-h) + env(safe-area-inset-top));height:calc(100vh - var(--nav-h) - env(safe-area-inset-top));overflow-y:auto;
+}
+.sidebar::-webkit-scrollbar{display:none;}
+.sb-label{font-size:0.6rem;font-weight:700;color:var(--text4);letter-spacing:0.08em;text-transform:uppercase;padding:8px 8px 5px;}
+.sb-item{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r3);
+  cursor:pointer;transition:all 0.15s;color:var(--text3);font-size:0.8rem;font-weight:600;
+  border:none;background:none;text-align:left;width:100%;font-family:'Epilogue',sans-serif;
+  position:relative;
+}
+.sb-item:hover{background:rgba(255,255,255,0.04);color:var(--text2);} 
+.sb-item.on{background:var(--green-s);color:var(--green);} 
+.sb-item.on::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2px;border-radius:999px;background:var(--green);} 
+.sb-ico{font-size:15px;width:18px;text-align:center;flex-shrink:0;} 
+.sb-div{height:1px;background:var(--border);margin:8px 0;} 
+.sb-user{margin-top:auto;padding:10px 8px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px;} 
+.sb-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;flex-shrink:0;} 
+.sb-uname{font-size:0.78rem;font-weight:700;} 
+.sb-urole{font-size:0.62rem;color:var(--text3);} 
+
+.main{padding:24px;overflow-y:auto;}
+.panel{display:none;}
+.panel.on{display:block;}
+
+.ph{margin-bottom:22px;} 
+.ph-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;} 
+.ph-title{font-family:var(--font);font-size:1.5rem;font-weight:700;letter-spacing:-0.02em;} 
+.ph-sub{font-size:0.78rem;color:var(--text3);margin-top:3px;} 
+
+.btn{padding:8px 16px;border-radius:var(--r3);font-weight:700;font-size:0.78rem;border:none;cursor:pointer;transition:all 0.18s;font-family:'Epilogue',sans-serif;} 
+.btn-p{background:var(--green);color:var(--bg);} 
+.btn-p:hover{filter:brightness(1.08);transform:translateY(-1px);} 
+.btn-g{background:transparent;border:1px solid var(--border2);color:var(--text2);} 
+.btn-g:hover{border-color:var(--border3);color:var(--text);} 
+.btn-s{background:var(--bg4);border:1px solid var(--border);color:var(--text3);} 
+.btn-s:hover{border-color:var(--border2);color:var(--text2);} 
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px;} 
+.card-sm{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px;} 
+.card:hover{border-color:var(--border2);} 
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;} 
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;} 
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;} 
+.gfull{margin-bottom:16px;} 
+
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;transition:all 0.2s;} 
+.metric:hover{border-color:var(--border2);} 
+.metric-val{font-family:var(--font);font-size:1.9rem;font-weight:800;line-height:1;margin-bottom:4px;letter-spacing:-0.02em;} 
+.metric-lbl{font-size:0.7rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;} 
+.metric-trend{font-size:0.68rem;margin-top:6px;font-weight:600;} 
+
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:0.67rem;font-weight:700;} 
+.chip-g{background:var(--green-d);color:var(--green);border:1px solid rgba(168,255,87,0.2);} 
+.chip-b{background:var(--blue-d);color:var(--blue);border:1px solid rgba(87,184,255,0.2);} 
+.chip-p{background:var(--purple-d);color:var(--purple);border:1px solid rgba(168,87,255,0.2);} 
+.chip-o{background:var(--orange-d);color:var(--orange);border:1px solid rgba(255,140,87,0.2);} 
+.chip-r{background:var(--red-d);color:var(--red);border:1px solid rgba(255,87,87,0.2);} 
+.chip-gold{background:var(--gold-d);color:var(--gold);border:1px solid rgba(255,213,87,0.2);} 
+
+.tbl{width:100%;border-collapse:collapse;} 
+.tbl th{font-size:0.64rem;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);} 
+.tbl td{padding:9px 12px;font-size:0.78rem;border-bottom:1px solid var(--border);} 
+.tbl tr:last-child td{border-bottom:none;} 
+
+.list{display:flex;flex-direction:column;gap:8px;} 
+.list-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r2);background:var(--bg3);border:1px solid var(--border);} 
+.list-item small{color:var(--text3);font-size:0.68rem;} 
+
+.field{display:flex;flex-direction:column;gap:6px;} 
+.field label{font-size:0.65rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;font-family:var(--mono);} 
+.field input,.field select,.field textarea{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:var(--r3);font-size:0.8rem;font-family:'Epilogue',sans-serif;} 
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:800;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px);} 
+.modal.on{display:flex;} 
+.modal-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px;max-width:860px;width:92%;max-height:88vh;overflow:auto;} 
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;} 
+.modal-title{font-family:var(--font);font-weight:700;} 
+
+.pdf-frame{width:100%;height:62vh;border:1px solid var(--border);border-radius:12px;background:#0c0c0c;} 
+.pdf-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:10px;} 
+
+#toast{position:fixed;bottom:18px;right:18px;z-index:9000;background:var(--bg4);border:1px solid var(--border3);padding:9px 14px;border-radius:10px;font-size:0.76rem;font-weight:600;opacity:0;transform:translateY(5px);transition:all 0.22s;pointer-events:none;max-width:250px;box-shadow:0 8px 32px rgba(0,0,0,0.7);} 
+
+/* Auth */
+.auth-wrap{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;gap:24px;padding:60px 40px;align-items:center;} 
+.auth-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:22px;} 
+.auth-hero h1{font-family:var(--font);font-size:2.2rem;letter-spacing:-0.02em;} 
+.auth-hero p{color:var(--text2);margin-top:8px;line-height:1.6;} 
+.auth-tabs{display:flex;gap:6px;margin-bottom:14px;} 
+.tab-btn{padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;font-weight:700;font-size:0.75rem;} 
+.tab-btn.on{background:var(--green);color:var(--bg);border-color:transparent;} 
+.auth-form{display:none;flex-direction:column;gap:10px;} 
+.auth-form.on{display:flex;} 
+.inline{display:grid;grid-template-columns:1fr 1fr;gap:10px;} 
+.helper{font-size:0.7rem;color:var(--text3);} 
+
+.warn-ov{position:fixed;inset:0;background:rgba(255,87,87,0.06);z-index:900;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px);} 
+.warn-ov.on{display:flex;} 
+.warn-box{background:var(--bg2);border:2px solid var(--red);border-radius:18px;padding:28px;max-width:360px;width:90%;text-align:center;box-shadow:0 0 80px rgba(255,87,87,0.2);} 
+.warn-title{font-family:var(--font);font-size:1.2rem;font-weight:800;color:var(--red);margin-bottom:7px;} 
+.warn-body{font-size:0.8rem;color:var(--text2);line-height:1.6;margin-bottom:18px;} 
+
+@media(max-width:980px){.auth-wrap{grid-template-columns:1fr;padding:40px 22px;}} 
+@media(max-width:860px){.app-shell{grid-template-columns:1fr;} .sidebar{display:none;} .g4{grid-template-columns:1fr 1fr;} .tabbar.on{display:flex;} .main{padding-bottom:calc(90px + env(safe-area-inset-bottom));}} 
+@media(max-width:580px){.g4,.g3,.g2,.inline{grid-template-columns:1fr;}} 
+</style>
+</head>
+<body>
+<div class="amb amb-1"></div>
+<div class="amb amb-2"></div>
+<div class="amb amb-3"></div>
+
+<div id="page-auth" class="page on">
+  <div class="auth-wrap">
+    <div class="auth-hero">
+      <div class="logo" style="margin-bottom:16px;">
+        <div class="logo-mark">SB</div>
+        <div class="logo-text" style="font-size:1.2rem;">StudyBuddy</div>
+      </div>
+      <h1>Academic OS for Indian Colleges</h1>
+      <p>Register once, login with biometrics, and track attendance, classes, quizzes, viva, and analytics in one unified platform.</p>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+        <span class="chip chip-g">OTP + Biometric</span>
+        <span class="chip chip-b">Live Quizzes</span>
+        <span class="chip chip-p">AI Viva</span>
+        <span class="chip chip-gold">75% Attendance</span>
+      </div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="tab-btn on" id="tab-login" type="button">Login</button>
+        <button class="tab-btn" id="tab-register" type="button">Register</button>
+      </div>
+
+      <form id="login-form" class="auth-form on">
+        <div class="field">
+          <label>Role</label>
+          <select id="login-role">
+            <option value="Student">Student</option>
+            <option value="Teacher">Teacher</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input id="login-identifier" placeholder="name@email.com" />
+        </div>
+        <div class="card-sm" id="login-biometric-box">
+          <div style="font-weight:700;font-size:0.78rem;margin-bottom:6px;">Biometric Verification</div>
+          <div class="helper">Required for student login. Marks attendance automatically.</div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="btn btn-g" type="button" id="login-bio">Verify Biometric</button>
+            <span class="helper" id="login-attempts">Attempts: 0 / 3</span>
+          </div>
+        </div>
+        <div class="card-sm" id="login-otp-box" style="display:none;">
+          <div style="font-weight:700;font-size:0.78rem;margin-bottom:6px;">OTP Verification</div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-s" type="button" id="login-send-otp">Send OTP</button>
+            <span class="helper" id="login-otp-display">OTP not sent</span>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label>Enter OTP</label>
+            <input id="login-otp-input" maxlength="4" placeholder="4-digit code" />
+          </div>
+        </div>
+        <button class="btn btn-p" type="submit">Enter StudyBuddy</button>
+        <div class="helper">Auto logout on exit. Every session revalidates biometric.</div>
+      </form>
+
+      <form id="register-form" class="auth-form">
+        <div class="field">
+          <label>Role</label>
+          <select id="register-role">
+            <option value="Student">Student</option>
+            <option value="Teacher">Teacher</option>
+          </select>
+        </div>
+        <div class="inline">
+          <div class="field">
+            <label>Full Name</label>
+            <input id="register-name" placeholder="Full name" />
+          </div>
+          <div class="field">
+            <label>Phone</label>
+            <input id="register-phone" placeholder="+91" />
+          </div>
+        </div>
+        <div class="inline">
+          <div class="field">
+            <label>Email</label>
+            <input id="register-email" placeholder="name@email.com" />
+          </div>
+          <div class="field student-only">
+            <label>Parent Phone</label>
+            <input id="register-parent" placeholder="Parent contact" />
+          </div>
+        </div>
+        <div class="inline">
+          <div class="field student-only">
+            <label>College</label>
+            <input id="register-college" placeholder="College name" />
+          </div>
+          <div class="field student-only">
+            <label>Course</label>
+            <input id="register-course" placeholder="Course" />
+          </div>
+          <div class="field teacher-only" style="display:none;">
+            <label>Department</label>
+            <input id="register-dept" placeholder="Department" />
+          </div>
+        </div>
+        <div class="card-sm">
+          <div style="font-weight:700;font-size:0.78rem;margin-bottom:6px;">OTP Verification</div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-s" type="button" id="register-send-otp">Send OTP</button>
+            <span class="helper" id="register-otp-display">OTP not sent</span>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label>Enter OTP</label>
+            <input id="register-otp-input" maxlength="4" placeholder="4-digit code" />
+          </div>
+        </div>
+        <div class="card-sm" id="register-biometric-box">
+          <div style="font-weight:700;font-size:0.78rem;margin-bottom:6px;">Biometric Enrollment</div>
+          <div class="helper">Required for students. Teachers can skip.</div>
+          <button class="btn btn-g" type="button" id="register-bio">Enroll Biometric</button>
+          <div class="helper" id="register-bio-status">Not enrolled yet.</div>
+        </div>
+        <div class="field">
+          <label>Analytics Consent</label>
+          <select id="register-consent">
+            <option value="yes">I accept analytics consent</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <button class="btn btn-p" type="submit">Create Account</button>
+        <div class="helper">Register once. Never repeated.</div>
+      </form>
+    </div>
+  </div>
+
+  <div class="tabbar" id="tabbar-student">
+    <button class="tab-item on" data-panel="s-dash"><span class="ti-ico">D</span>Dashboard</button>
+    <button class="tab-item" data-panel="s-class"><span class="ti-ico">C</span>Rooms</button>
+    <button class="tab-item" data-panel="s-quiz"><span class="ti-ico">Q</span>Quizzes</button>
+    <button class="tab-item" data-panel="s-ana"><span class="ti-ico">P</span>Progress</button>
+  </div>
+  <div class="tabbar" id="tabbar-teacher">
+    <button class="tab-item on" data-panel="t-dash"><span class="ti-ico">D</span>Dashboard</button>
+    <button class="tab-item" data-panel="t-class"><span class="ti-ico">C</span>Rooms</button>
+    <button class="tab-item" data-panel="t-att"><span class="ti-ico">A</span>Attendance</button>
+    <button class="tab-item" data-panel="t-rep"><span class="ti-ico">R</span>Reports</button>
+  </div>
+</div>
+
+<div id="page-app" class="page">
+  <nav id="topnav">
+    <div class="logo" id="brand-btn">
+      <div class="logo-mark">SB</div>
+      <div class="logo-text">StudyBuddy</div>
+    </div>
+    <div class="topnav-right">
+      <span class="role-pill" id="role-pill">Student</span>
+      <button class="btn btn-g" id="logout-btn" type="button">Logout</button>
+    </div>
+  </nav>
+
+  <div class="app-shell">
+    <div class="sidebar">
+      <div class="sb-label">Main</div>
+      <button class="sb-item on" data-panel="s-dash"><span class="sb-ico">D</span>Dashboard</button>
+      <button class="sb-item" data-panel="s-class"><span class="sb-ico">C</span>Classrooms</button>
+      <button class="sb-item" data-panel="s-assign"><span class="sb-ico">A</span>Assignments</button>
+      <div class="sb-div"></div>
+      <div class="sb-label">Learn</div>
+      <button class="sb-item" data-panel="s-suite"><span class="sb-ico">S</span>Study Suite</button>
+      <button class="sb-item" data-panel="s-quiz"><span class="sb-ico">Q</span>Quizzes & Exams</button>
+      <button class="sb-item" data-panel="s-viva"><span class="sb-ico">V</span>Practical & Viva</button>
+      <div class="sb-div"></div>
+      <div class="sb-label">Progress</div>
+      <button class="sb-item" data-panel="s-ana"><span class="sb-ico">P</span>Analytics</button>
+
+      <div class="sb-div teacher-only" style="display:none;"></div>
+      <div class="sb-label teacher-only" style="display:none;">Teacher</div>
+      <button class="sb-item teacher-only" data-panel="t-dash" style="display:none;"><span class="sb-ico">D</span>Dashboard</button>
+      <button class="sb-item teacher-only" data-panel="t-class" style="display:none;"><span class="sb-ico">C</span>Classrooms</button>
+      <button class="sb-item teacher-only" data-panel="t-att" style="display:none;"><span class="sb-ico">T</span>Attendance</button>
+      <button class="sb-item teacher-only" data-panel="t-quiz" style="display:none;"><span class="sb-ico">Q</span>Quiz Builder</button>
+      <button class="sb-item teacher-only" data-panel="t-exam" style="display:none;"><span class="sb-ico">E</span>Exam Scheduler</button>
+      <button class="sb-item teacher-only" data-panel="t-live" style="display:none;"><span class="sb-ico">L</span>Live Quiz</button>
+      <button class="sb-item teacher-only" data-panel="t-rep" style="display:none;"><span class="sb-ico">R</span>Reports</button>
+
+      <div class="sb-user">
+        <div class="sb-av" id="sb-avatar" style="background:linear-gradient(135deg,var(--green),var(--blue));color:var(--bg)">SB</div>
+        <div>
+          <div class="sb-uname" id="sb-name">Student</div>
+          <div class="sb-urole" id="sb-subtitle">StudyBuddy</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="panel on" id="s-dash"></div>
+      <div class="panel" id="s-class"></div>
+      <div class="panel" id="s-assign"></div>
+      <div class="panel" id="s-suite"></div>
+      <div class="panel" id="s-quiz"></div>
+      <div class="panel" id="s-viva"></div>
+      <div class="panel" id="s-ana"></div>
+
+      <div class="panel" id="t-dash"></div>
+      <div class="panel" id="t-class"></div>
+      <div class="panel" id="t-att"></div>
+      <div class="panel" id="t-quiz"></div>
+      <div class="panel" id="t-exam"></div>
+      <div class="panel" id="t-live"></div>
+      <div class="panel" id="t-rep"></div>
+    </div>
+  </div>
+</div>
+
+<div class="warn-ov" id="warn-ov">
+  <div class="warn-box">
+    <div class="warn-title">Tab Switch Detected</div>
+    <div class="warn-body" id="warn-body">You left the exam window. Warning <strong id="warn-num">1</strong> of 3.</div>
+    <button class="btn btn-p" id="warn-btn">Return to Exam</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-title">Modal</div>
+      <button class="btn btn-s" id="modal-close">Close</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+const API_BASE = (localStorage.getItem('sb_api_base') || (location.hostname ? `http://${location.hostname}:8787` : 'http://localhost:8787'));
+
+if (window.pdfjsLib) {
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+const STORAGE_KEYS = {
+  users: 'sb_users',
+  rooms: 'sb_rooms',
+  quizzes: 'sb_quizzes',
+  exams: 'sb_exams',
+  liveQuiz: 'sb_live_quiz',
+  auth: 'sb_auth',
+  currentUser: 'sb_current_user'
+};
+
+const state = {
+  users: [],
+  rooms: [],
+  quizzes: [],
+  exams: [],
+  liveQuiz: null,
+  currentUserId: null,
+  authToken: null,
+  loginAttempts: 0,
+  loginBiometricVerified: false,
+  registerBio: false,
+  studyTimer: { running: false, startedAt: null },
+  studyText: '',
+  studyTitle: '',
+  studyChunks: []
+};
+
+const sampleQuestions = [
+  { topic: 'Stacks', q: 'Which data structure is best suited for LIFO ordering?', opts: ['Queue','Stack','Linked List','Heap'], a: 1 },
+  { topic: 'Queues', q: 'Which data structure uses FIFO ordering?', opts: ['Stack','Deque','Queue','Heap'], a: 2 },
+  { topic: 'Graphs', q: 'BFS traversal uses which data structure?', opts: ['Stack','Queue','Heap','Deque'], a: 1 },
+  { topic: 'Trees', q: 'Inorder traversal of a BST gives nodes in?', opts: ['Random','Sorted','Reverse','Level order'], a: 1 },
+  { topic: 'Sorting', q: 'Which sorting algorithm guarantees O(n log n)?', opts: ['Bubble','Merge','Selection','Insertion'], a: 1 }
+];
+
+function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+function load(key, fallback) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch { return fallback; }
+}
+function genId(prefix) { return `${prefix}_${Math.random().toString(36).slice(2,8)}_${Date.now()}`; }
+
+function seedData() {
+  if (state.users.length) return;
+  const teacherId = genId('user');
+  const studentId = genId('user');
+
+  state.users = [
+    {
+      id: teacherId,
+      role: 'Teacher',
+      name: 'Prof. Aditi Kapoor',
+      phone: '+91 98765 43210',
+      email: 'aditi@studybuddy.test',
+      dept: 'Applied Mathematics',
+      biometricEnrolled: false,
+      attendanceLogs: [],
+      streak: 0,
+      studyMinutes: 0,
+      quizScores: [],
+      weakTopics: {},
+      notifications: []
+    },
+    {
+      id: studentId,
+      role: 'Student',
+      name: 'Rohan Mehta',
+      phone: '+91 90123 45678',
+      email: 'rohan@studybuddy.test',
+      parentPhone: '+91 91234 56789',
+      college: 'NVCEP',
+      course: 'B.Tech CSE',
+      biometricEnrolled: true,
+      attendanceLogs: [],
+      streak: 6,
+      studyMinutes: 320,
+      quizScores: [72, 80, 66],
+      weakTopics: { Graphs: 2 },
+      notifications: []
+    }
+  ];
+
+  const roomId = genId('room');
+  state.rooms = [
+    {
+      id: roomId,
+      name: 'Applied Mathematics',
+      code: 'APM-1024',
+      teacherId,
+      members: [teacherId, studentId],
+      materials: [
+        { id: genId('mat'), title: 'Vector Calculus Notes', url: '', mimeType: 'application/pdf', fileName: 'vector-calculus.pdf' }
+      ],
+      assignments: [
+        { id: genId('assign'), title: 'Vector Calculus Set 4', dueDate: futureDate(2), submissions: [] }
+      ],
+      announcements: ['Quiz on Friday at 10:00 AM']
+    }
+  ];
+
+  state.quizzes = [];
+  state.exams = [
+    { id: genId('exam'), roomId, title: 'Vector Calculus Exam', startAt: futureDate(1), duration: 30, questions: shuffleQuestions(sampleQuestions).slice(0, 5) }
+  ];
+  state.liveQuiz = { active: false, roomId: null, questionIndex: 0, leaderboard: {} };
+
+  save(STORAGE_KEYS.users, state.users);
+  save(STORAGE_KEYS.rooms, state.rooms);
+  save(STORAGE_KEYS.quizzes, state.quizzes);
+  save(STORAGE_KEYS.exams, state.exams);
+  save(STORAGE_KEYS.liveQuiz, state.liveQuiz);
+}
+
+function hydrate() {
+  state.users = load(STORAGE_KEYS.users, []);
+  state.rooms = load(STORAGE_KEYS.rooms, []);
+  state.quizzes = load(STORAGE_KEYS.quizzes, []);
+  state.exams = load(STORAGE_KEYS.exams, []);
+  state.liveQuiz = load(STORAGE_KEYS.liveQuiz, { active:false, roomId:null, questionIndex:0, leaderboard:{} });
+  state.authToken = localStorage.getItem(STORAGE_KEYS.auth);
+  state.currentUserId = localStorage.getItem(STORAGE_KEYS.currentUser);
+  seedData();
+}
+
+function getUser() { return state.users.find(u => u.id === state.currentUserId); }
+function updateUser(user) {
+  const exists = state.users.find(u => u.id === user.id);
+  state.users = exists ? state.users.map(u => u.id === user.id ? user : u) : [...state.users, user];
+  save(STORAGE_KEYS.users, state.users);
+}
+function updateRoom(room) { state.rooms = state.rooms.map(r => r.id === room.id ? room : r); save(STORAGE_KEYS.rooms, state.rooms); }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translateY(0)';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(5px)'; }, 2600);
+}
+
+function openModal(title, html, { hideClose = false } = {}) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-close').style.display = hideClose ? 'none' : 'inline-flex';
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('on');
+  document.getElementById('modal-close').style.display = 'inline-flex';
+}
+
+function setAuth(userId) {
+  state.authToken = genId('token');
+  state.currentUserId = userId;
+  localStorage.setItem(STORAGE_KEYS.auth, state.authToken);
+  localStorage.setItem(STORAGE_KEYS.currentUser, userId);
+}
+function clearAuth() {
+  state.authToken = null;
+  state.currentUserId = null;
+  localStorage.removeItem(STORAGE_KEYS.auth);
+  localStorage.removeItem(STORAGE_KEYS.currentUser);
+}
+
+function futureDate(days) { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString(); }
+function shuffleQuestions(questions) { return questions.map(q => ({...q, opts: shuffleArray([...q.opts])})).sort(() => Math.random() - 0.5); }
+function shuffleArray(arr) { return arr.sort(() => Math.random() - 0.5); }
+function formatDate(iso) { const d = new Date(iso); return d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }); }
+
+function ensureStudyTimer() { if (state.studyTimer.running) return; state.studyTimer.running = true; state.studyTimer.startedAt = Date.now(); }
+function endStudyTimer({ goToQuiz = false } = {}) {
+  if (!state.studyTimer.running) { if (goToQuiz) showPanel('s-quiz'); return; }
+  const user = getUser();
+  const minutes = Math.max(1, Math.round((Date.now() - state.studyTimer.startedAt) / 60000));
+  user.studyMinutes += minutes;
+  user.streak = Math.max(1, user.streak + 1);
+  updateUser(user);
+  state.studyTimer.running = false;
+  state.studyTimer.startedAt = null;
+  toast(`Study session logged: ${minutes} minutes`);
+  if (goToQuiz) showPanel('s-quiz');
+}
+
+async function extractPdfText(file) {
+  const buffer = await file.arrayBuffer();
+  const doc = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+  let text = '';
+  for (let i = 1; i <= doc.numPages; i += 1) {
+    const page = await doc.getPage(i);
+    const content = await page.getTextContent();
+    text += content.items.map(item => item.str).join(' ') + '\n';
+  }
+  return text.trim();
+}
+
+function chunkText(text, maxLen = 12000) {
+  if (!text) return [];
+  if (text.length <= maxLen) return [text];
+  const chunks = [];
+  for (let i = 0; i < text.length; i += maxLen) chunks.push(text.slice(i, i + maxLen));
+  return chunks;
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = reader.result || '';
+      const base64 = result.toString().split(',')[1] || '';
+      resolve(base64);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function logAttendance(user, method) {
+  const today = new Date().toISOString().slice(0,10);
+  const already = user.attendanceLogs.find(a => a.date === today);
+  if (!already) { user.attendanceLogs.push({ date: today, method }); updateUser(user); }
+}
+
+function attendanceRate(user) {
+  const logs = user.attendanceLogs || [];
+  const last30 = logs.slice(-30).length;
+  return last30 ? Math.round((last30 / 30) * 100) : 0;
+}
+
+function getRoomsForUser(user) { return state.rooms.filter(room => room.members.includes(user.id)); }
+function getRoomName(roomId) { const room = state.rooms.find(r => r.id === roomId); return room ? room.name : 'Room'; }
+
+function openMaterial(material, user) {
+  if (!material.url) { toast('No file source. Upload a PDF or add a URL.'); return; }
+  const isPdf = material.mimeType?.includes('pdf') || material.fileName?.toLowerCase().endsWith('.pdf') || material.url.includes('pdf');
+  if (isPdf) {
+    if (user.role === 'Student') ensureStudyTimer();
+    openModal(material.title, `
+      <iframe class="pdf-frame" src="${material.url}" title="${material.title}"></iframe>
+      <div class="pdf-actions">
+        <button class="btn btn-s" id="download-pdf">Download PDF</button>
+        ${user.role === 'Student' ? '<button class="btn btn-p" id="finish-pdf">Finish PDF and Go to Quiz</button>' : ''}
+      </div>
+    `, { hideClose: user.role === 'Student' });
+    setTimeout(() => {
+      const dl = document.getElementById('download-pdf');
+      if (dl) dl.onclick = () => triggerDownload(material);
+      const finish = document.getElementById('finish-pdf');
+      if (finish) finish.onclick = () => { closeModal(); endStudyTimer({ goToQuiz: true }); };
+    }, 0);
+  } else {
+    window.open(material.url, '_blank', 'noopener');
+  }
+}
+
+function triggerDownload(material) {
+  const link = document.createElement('a');
+  link.href = material.url;
+  link.download = material.fileName || material.title || 'material';
+  document.body.appendChild(link); link.click(); document.body.removeChild(link);
+}
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  const panel = document.getElementById(id); if (panel) panel.classList.add('on');
+  document.querySelectorAll('.sb-item').forEach(btn => btn.classList.toggle('on', btn.dataset.panel === id));
+  document.querySelectorAll('.tab-item').forEach(btn => btn.classList.toggle('on', btn.dataset.panel === id));
+}
+
+function updateSidebarRole(user) {
+  const isTeacher = user.role === 'Teacher';
+  document.querySelectorAll('.teacher-only').forEach(el => { el.style.display = isTeacher ? 'flex' : 'none'; });
+  const studentBar = document.getElementById('tabbar-student');
+  const teacherBar = document.getElementById('tabbar-teacher');
+  if (studentBar) studentBar.classList.toggle('on', !isTeacher);
+  if (teacherBar) teacherBar.classList.toggle('on', isTeacher);
+}
+
+function renderStudentDashboard(user) {
+  const rooms = getRoomsForUser(user);
+  const pendingAssignments = rooms.flatMap(r => r.assignments.map(a => ({ room: r, assign: a })))
+    .filter(item => !item.assign.submissions.find(s => s.userId === user.id))
+    .sort((a,b) => new Date(a.assign.dueDate) - new Date(b.assign.dueDate));
+
+  const avgQuiz = user.quizScores.length ? Math.round(user.quizScores.reduce((s,v)=>s+v,0) / user.quizScores.length) : 0;
+  const rate = attendanceRate(user);
+  const warning = rate < 75 ? 'Below 75% threshold' : 'Above 75% threshold';
+
+  document.getElementById('s-dash').innerHTML = `
+    <div class="ph"><div class="ph-row">
+      <div>
+        <div class="ph-title">Welcome back, ${user.name.split(' ')[0]}</div>
+        <div class="ph-sub">Attendance marked via biometric · ${new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'short', year:'numeric' })}</div>
+      </div>
+      <span class="chip chip-g">Streak ${user.streak} days</span>
+    </div></div>
+    <div class="g4">
+      <div class="metric"><div class="metric-val" style="color:var(--gold)">${rate}%</div><div class="metric-lbl">Attendance</div><div class="metric-trend" style="color:var(--gold)">${warning}</div></div>
+      <div class="metric"><div class="metric-val" style="color:var(--blue)">${avgQuiz}%</div><div class="metric-lbl">Avg Quiz Score</div><div class="metric-trend" style="color:var(--blue)">Last ${user.quizScores.length} attempts</div></div>
+      <div class="metric"><div class="metric-val" style="color:var(--purple)">${Math.round(user.studyMinutes / 60)}h</div><div class="metric-lbl">Study Hours</div><div class="metric-trend" style="color:var(--purple)">This semester</div></div>
+      <div class="metric"><div class="metric-val" style="color:var(--green)">#${Math.max(1, 5 - (user.weakTopics?.Graphs || 0))}</div><div class="metric-lbl">Class Rank</div></div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div style="font-family:var(--font);font-weight:700;font-size:0.85rem;margin-bottom:10px;">Pending Assignments</div>
+        <div class="list">
+          ${pendingAssignments.length ? pendingAssignments.map(item => `
+            <div class="list-item">
+              <div>
+                <div style="font-weight:600;font-size:0.82rem;">${item.assign.title}</div>
+                <small>${item.room.name} · Due ${formatDate(item.assign.dueDate)}</small>
+              </div>
+              <button class="btn btn-s" data-action="open-assignment" data-room="${item.room.id}" data-assign="${item.assign.id}">Open</button>
+            </div>
+          `).join('') : '<div class="helper">No pending assignments.</div>'}
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--font);font-weight:700;font-size:0.85rem;margin-bottom:10px;">Quick Access</div>
+        <div class="list">
+          <div class="list-item"><div>Study Suite</div><button class="btn btn-g" data-action="goto" data-panel="s-suite">Open</button></div>
+          <div class="list-item"><div>Quizzes & Exams</div><button class="btn btn-g" data-action="goto" data-panel="s-quiz">Open</button></div>
+          <div class="list-item"><div>Analytics</div><button class="btn btn-g" data-action="goto" data-panel="s-ana">Open</button></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderStudentClassrooms(user) {
+  const rooms = getRoomsForUser(user);
+  document.getElementById('s-class').innerHTML = `
+    <div class="ph"><div class="ph-row"><div>
+      <div class="ph-title">Classrooms</div>
+      <div class="ph-sub">Join multiple rooms and access materials instantly.</div>
+    </div>
+    <button class="btn btn-p" data-action="join-room">Join with Code</button></div></div>
+    <div class="g3">
+      ${rooms.length ? rooms.map(room => `
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:6px;">${room.name}</div>
+          <div class="helper">Code: ${room.code} · ${room.materials.length} materials · ${room.assignments.length} assignments</div>
+          <div style="margin-top:10px;display:flex;gap:6px;">
+            <button class="btn btn-s" data-action="open-room" data-room="${room.id}">Open</button>
+          </div>
+        </div>
+      `).join('') : '<div class="helper">No classrooms joined.</div>'}
+    </div>
+  `;
+}
+
+function renderStudentAssignments(user) {
+  const rooms = getRoomsForUser(user);
+  const items = rooms.flatMap(r => r.assignments.map(a => ({ room: r, assign: a })));
+  document.getElementById('s-assign').innerHTML = `
+    <div class="ph"><div class="ph-title">Assignments</div><div class="ph-sub">Submit directly from the app. Teacher notified automatically.</div></div>
+    <div class="list">
+      ${items.length ? items.map(item => {
+        const submitted = item.assign.submissions.find(s => s.userId === user.id);
+        return `
+          <div class="list-item">
+            <div>
+              <div style="font-weight:600;font-size:0.82rem;">${item.assign.title}</div>
+              <small>${item.room.name} · Due ${formatDate(item.assign.dueDate)}</small>
+            </div>
+            ${submitted ? `<span class="chip chip-g">Submitted</span>` : `<button class="btn btn-p" data-action="submit-assignment" data-room="${item.room.id}" data-assign="${item.assign.id}">Submit</button>`}
+          </div>
+        `;
+      }).join('') : '<div class="helper">No assignments.</div>'}
+    </div>
+  `;
+}
+
+function renderStudentStudySuite() {
+  document.getElementById('s-suite').innerHTML = `
+    <div class="ph"><div class="ph-title">AI Study Suite</div><div class="ph-sub">Upload any PDF to generate mind maps, audio notes, slides, flashcards, and AI doubt solver.</div></div>
+    <div class="card gfull">
+      <div class="field">
+        <label>Upload PDF</label>
+        <input type="file" id="study-upload" accept="application/pdf" />
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn btn-s" data-action="study-tool" data-tool="Mind Map">Mind Map Generator</button>
+        <button class="btn btn-s" data-action="study-tool" data-tool="Audio Notes">Audio Notes</button>
+        <button class="btn btn-s" data-action="study-tool" data-tool="Video Slides">Video Slides</button>
+        <button class="btn btn-s" data-action="study-tool" data-tool="Flashcards">Flashcards</button>
+        <button class="btn btn-p" data-action="study-tool" data-tool="Doubt Solver">AI Doubt Solver</button>
+      </div>
+      <div class="helper" style="margin-top:8px;">Every answer is drawn only from your uploaded material.</div>
+    </div>
+    <div class="card gfull" id="study-output" style="display:none;"></div>
+  `;
+}
+
+function renderStudentQuizzes() {
+  const user = getUser();
+  const rooms = getRoomsForUser(user);
+  const liveQuiz = state.liveQuiz;
+  const scheduled = state.exams.filter(e => rooms.some(r => r.id === e.roomId));
+  document.getElementById('s-quiz').innerHTML = `
+    <div class="ph"><div class="ph-title">Quizzes & Exams</div><div class="ph-sub">Scheduled exams, live quizzes, and unlimited practice.</div></div>
+    <div class="card gfull">
+      <div style="font-family:var(--font);font-weight:700;margin-bottom:10px;">Scheduled Exam</div>
+      ${scheduled.length ? scheduled.map(exam => `
+        <div class="list-item">
+          <div>
+            <div style="font-weight:600;">${exam.title}</div>
+            <small>Starts ${formatDate(exam.startAt)} · ${exam.duration} min · Room ${getRoomName(exam.roomId)}</small>
+          </div>
+          <button class="btn btn-p" data-action="start-exam" data-exam="${exam.id}">Start</button>
+        </div>
+      `).join('') : '<div class="helper">No scheduled exams.</div>'}
+    </div>
+    <div class="card gfull">
+      <div style="font-family:var(--font);font-weight:700;margin-bottom:10px;">Practice Mode</div>
+      <div class="helper">Fresh AI questions every attempt. Weak topics get weighted.</div>
+      <button class="btn btn-p" data-action="start-practice">Start Practice</button>
+      <div id="practice-zone" style="margin-top:12px;"></div>
+    </div>
+    <div class="card gfull">
+      <div style="font-family:var(--font);font-weight:700;margin-bottom:10px;">Live Quiz</div>
+      ${liveQuiz.active ? `<div class="list-item"><div>Live quiz running in ${getRoomName(liveQuiz.roomId)}</div><button class="btn btn-p" data-action="join-live">Join Now</button></div>` : '<div class="helper">No live quiz right now.</div>'}
+      <div id="live-leaderboard"></div>
+    </div>
+  `;
+}
+
+function renderStudentViva() {
+  document.getElementById('s-viva').innerHTML = `
+    <div class="ph"><div class="ph-title">Practical Exam & AI Viva</div><div class="ph-sub">Screen and webcam recording auto-start. Viva with AI + Whisper.</div></div>
+    <div class="g2">
+      <div class="card">
+        <div style="font-family:var(--font);font-weight:700;margin-bottom:10px;">Practical Exam</div>
+        <div class="helper">Recording starts automatically. Submit when done.</div>
+        <button class="btn btn-p" data-action="start-practical">Start Practical</button>
+        <div id="practical-status" class="helper" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--font);font-weight:700;margin-bottom:10px;">AI Viva Session</div>
+        <div id="viva-zone"></div>
+      </div>
+    </div>
+  `;
+  renderVivaZone();
+}
+
+function renderStudentAnalytics(user) {
+  const rate = attendanceRate(user);
+  const avgQuiz = user.quizScores.length ? Math.round(user.quizScores.reduce((s,v)=>s+v,0) / user.quizScores.length) : 0;
+  const weakTopics = Object.keys(user.weakTopics || {}).map(topic => `<div class="list-item"><div>${topic}</div><span class="chip chip-r">Weak</span></div>`).join('') || '<div class="helper">No weak topics detected.</div>';
+
+  document.getElementById('s-ana').innerHTML = `
+    <div class="ph"><div class="ph-title">Analytics Dashboard</div><div class="ph-sub">Attendance, quiz performance, study time, and weak topics.</div></div>
+    <div class="g4">
+      <div class="metric"><div class="metric-val" style="color:var(--gold)">${rate}%</div><div class="metric-lbl">Attendance</div><div class="metric-trend" style="color:${rate<75?'var(--red)':'var(--green)'};">${rate<75?'Below 75%':'On track'}</div></div>
+      <div class="metric"><div class="metric-val" style="color:var(--blue)">${avgQuiz}%</div><div class="metric-lbl">Quiz Average</div></div>
+      <div class="metric"><div class="metric-val" style="color:var(--purple)">${Math.round(user.studyMinutes/60)}h</div><div class="metric-lbl">Study Hours</div></div>
+      <div class="metric"><div class="metric-val" style="color:var(--green)">${user.streak}</div><div class="metric-lbl">Streak</div></div>
+    </div>
+    <div class="card gfull">
+      <div style="font-family:var(--font);font-weight:700;margin-bottom:10px;">Weak Topics</div>
+      <div class="list">${weakTopics}</div>
+    </div>
+  `;
+}
+
+function renderTeacherDashboard(user) {
+  const rooms = getRoomsForUser(user);
+  const students = Array.from(new Set(rooms.flatMap(r => r.members)))
+    .map(id => state.users.find(u => u.id === id))
+    .filter(u => u && u.role === 'Student');
+  const avgAttendance = students.length ? Math.round(students.reduce((s,u)=>s+attendanceRate(u),0) / students.length) : 0;
+  const avgQuiz = students.length ? Math.round(students.reduce((s,u)=>s+(u.quizScores.reduce((a,v)=>a+v,0)/Math.max(1,u.quizScores.length)),0)/students.length) : 0;
+  const hasWeeklyData = students.length && avgQuiz > 0;
+
+  document.getElementById('t-dash').innerHTML = `
+    <div class="ph"><div class="ph-row">
+      <div><div class="ph-title">Welcome, ${user.name}</div><div class="ph-sub">Class performance overview · ${rooms.length} active rooms</div></div>
+      <span class="chip chip-r">${students.filter(s=>attendanceRate(s)<75).length} At-risk Students</span>
+    </div></div>
+    <div class="g4">
+      <div class="metric"><div class="metric-val" style="color:var(--green)">${students.length}</div><div class="metric-lbl">Total Students</div></div>
+      <div class="metric"><div class="metric-val" style="color:var(--gold)">${avgAttendance}%</div><div class="metric-lbl">Avg Attendance</div></div>
+      <div class="metric"><div class="metric-val" style="color:var(--blue)">${avgQuiz}%</div><div class="metric-lbl">Avg Quiz Score</div></div>
+      <div class="metric"><div class="metric-val" style="color:var(--red)">${students.filter(s=>attendanceRate(s)<75).length}</div><div class="metric-lbl">At-risk</div></div>
+    </div>
+    <div class="card gfull">
+      <div style="font-family:var(--font);font-weight:700;margin-bottom:10px;">Class Performance (Weekly Avg)</div>
+      <div class="list">
+        ${['W1','W2','W3','W4','W5','W6'].map((w,idx)=>{
+          const val = hasWeeklyData ? Math.max(0, Math.min(100, avgQuiz - 8 + idx)) : null;
+          return `<div class="list-item"><div>${w}</div><span class="chip ${val===null?'chip-g':'chip-b'}">${val===null?'—':`${val}%`}</span></div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderTeacherClassrooms(user) {
+  const rooms = getRoomsForUser(user);
+  document.getElementById('t-class').innerHTML = `
+    <div class="ph"><div class="ph-row"><div><div class="ph-title">Classrooms</div><div class="ph-sub">Upload materials, post assignments, and manage rooms.</div></div>
+      <button class="btn btn-p" data-action="create-room">+ New Room</button>
+    </div></div>
+    ${rooms.map(room => `
+      <div class="card gfull">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div style="font-weight:700;">${room.name}</div>
+            <div class="helper">Code: ${room.code} · ${room.members.length-1} students</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-s" data-action="open-room" data-room="${room.id}">Open</button>
+            <button class="btn btn-g" data-action="add-material" data-room="${room.id}">+ Material</button>
+            <button class="btn btn-g" data-action="add-assignment" data-room="${room.id}">+ Assignment</button>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderTeacherAttendance(user) {
+  const rooms = getRoomsForUser(user);
+  const students = Array.from(new Set(rooms.flatMap(r => r.members)))
+    .map(id => state.users.find(u => u.id === id))
+    .filter(u => u && u.role === 'Student');
+
+  document.getElementById('t-att').innerHTML = `
+    <div class="ph"><div class="ph-row"><div><div class="ph-title">Attendance</div><div class="ph-sub">Live overview with 75% threshold highlighted.</div></div>
+      <button class="btn btn-p" data-action="export-attendance">Export Report</button>
+    </div></div>
+    <div class="card gfull">
+      <table class="tbl"><thead><tr><th>Student</th><th>Attendance</th><th>Status</th></tr></thead><tbody>
+      ${students.map(s => `
+        <tr>
+          <td>${s.name}</td>
+          <td>${attendanceRate(s)}%</td>
+          <td>${attendanceRate(s) < 75 ? '<span class="chip chip-r">At-risk</span>' : '<span class="chip chip-g">OK</span>'}</td>
+        </tr>
+      `).join('')}
+      </tbody></table>
+    </div>
+  `;
+}
+
+function renderTeacherQuizzes(user) {
+  const rooms = getRoomsForUser(user);
+  document.getElementById('t-quiz').innerHTML = `
+    <div class="ph"><div class="ph-title">Quiz Builder</div><div class="ph-sub">AI-generated questions with teacher approval.</div></div>
+    <div class="card gfull">
+      <div class="field"><label>Room</label><select id="quiz-room">${rooms.map(r=>`<option value="${r.id}">${r.name}</option>`).join('')}</select></div>
+      <div class="field"><label>Topic</label><input id="quiz-topic" placeholder="e.g., Graph Algorithms" /></div>
+      <button class="btn btn-p" data-action="generate-quiz">Generate Quiz</button>
+      <div id="quiz-editor" style="margin-top:12px;"></div>
+    </div>
+  `;
+}
+
+function renderTeacherExams(user) {
+  const rooms = getRoomsForUser(user);
+  document.getElementById('t-exam').innerHTML = `
+    <div class="ph"><div class="ph-title">Exam Scheduler</div><div class="ph-sub">Students start simultaneously. One question at a time.</div></div>
+    <div class="card gfull">
+      <div class="field"><label>Room</label><select id="exam-room">${rooms.map(r=>`<option value="${r.id}">${r.name}</option>`).join('')}</select></div>
+      <div class="field"><label>Exam Title</label><input id="exam-title" placeholder="Exam title" /></div>
+      <div class="inline">
+        <div class="field"><label>Date</label><input id="exam-date" type="date" /></div>
+        <div class="field"><label>Duration (min)</label><input id="exam-duration" type="number" value="30" /></div>
+      </div>
+      <button class="btn btn-p" data-action="schedule-exam">Schedule Exam</button>
+    </div>
+  `;
+}
+
+function renderTeacherLive(user) {
+  const rooms = getRoomsForUser(user);
+  const live = state.liveQuiz;
+  document.getElementById('t-live').innerHTML = `
+    <div class="ph"><div class="ph-title">Live Quiz</div><div class="ph-sub">Real-time leaderboard during class.</div></div>
+    <div class="card gfull">
+      <div class="field"><label>Room</label><select id="live-room">${rooms.map(r=>`<option value="${r.id}">${r.name}</option>`).join('')}</select></div>
+      <button class="btn btn-p" data-action="toggle-live">${live.active ? 'End Live Quiz' : 'Start Live Quiz'}</button>
+    </div>
+  `;
+}
+
+function renderTeacherReports() {
+  document.getElementById('t-rep').innerHTML = `
+    <div class="ph"><div class="ph-title">Reports</div><div class="ph-sub">Export attendance, performance, and viva records.</div></div>
+    <div class="g2">
+      <div class="card"><div style="font-weight:700;margin-bottom:6px;">Attendance Report</div><div class="helper">Daily, weekly, or semester.</div><button class="btn btn-p" data-action="export-attendance">Export</button></div>
+      <div class="card"><div style="font-weight:700;margin-bottom:6px;">Performance Report</div><div class="helper">Quiz scores and study hours.</div><button class="btn btn-p" data-action="export-performance">Export</button></div>
+      <div class="card"><div style="font-weight:700;margin-bottom:6px;">Viva Scorecards</div><div class="helper">AI + teacher final marks.</div><button class="btn btn-p" data-action="export-viva">Export</button></div>
+      <div class="card"><div style="font-weight:700;margin-bottom:6px;">At-risk Students</div><div class="helper">Below 75% attendance.</div><button class="btn btn-p" data-action="export-risk">Export</button></div>
+    </div>
+  `;
+}
+
+function renderAll() {
+  const user = getUser();
+  if (!user) return;
+  document.getElementById('role-pill').textContent = user.role;
+  document.getElementById('sb-name').textContent = user.name;
+  document.getElementById('sb-subtitle').textContent = user.role === 'Student' ? (user.course || 'Student') : (user.dept || 'Teacher');
+  document.getElementById('sb-avatar').textContent = user.name.split(' ').map(p => p[0]).join('').slice(0,2).toUpperCase();
+  updateSidebarRole(user);
+
+  if (user.role === 'Student') {
+    renderStudentDashboard(user);
+    renderStudentClassrooms(user);
+    renderStudentAssignments(user);
+    renderStudentStudySuite();
+    renderStudentQuizzes();
+    renderStudentViva();
+    renderStudentAnalytics(user);
+    showPanel('s-dash');
+  } else {
+    renderTeacherDashboard(user);
+    renderTeacherClassrooms(user);
+    renderTeacherAttendance(user);
+    renderTeacherQuizzes(user);
+    renderTeacherExams(user);
+    renderTeacherLive(user);
+    renderTeacherReports();
+    showPanel('t-dash');
+  }
+}
+
+function switchAuth(type) {
+  document.getElementById('tab-login').classList.toggle('on', type === 'login');
+  document.getElementById('tab-register').classList.toggle('on', type === 'register');
+  document.getElementById('login-form').classList.toggle('on', type === 'login');
+  document.getElementById('register-form').classList.toggle('on', type === 'register');
+}
+
+function handleAuthUI() {
+  function normalizeEmail(input) {
+    return (input || '').trim().toLowerCase();
+  }
+
+  async function sendOtp(flow, email) {
+    const label = flow === 'register' ? 'register-otp-display' : 'login-otp-display';
+    try {
+      if (!email || !email.includes('@')) { toast('Enter a valid email.'); return; }
+      const res = await fetch(`${API_BASE}/api/send-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, purpose: flow })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || 'OTP failed');
+      document.getElementById(label).textContent = `OTP sent to ${email}`;
+      toast('OTP sent');
+    } catch (err) {
+      const msg = err?.message || 'OTP failed';
+      document.getElementById(label).textContent = `OTP failed: ${msg}`;
+      toast(`OTP failed: ${msg}`);
+    }
+  }
+
+  async function verifyOtp(email, code) {
+    if (!email || !code) return false;
+    const res = await fetch(`${API_BASE}/api/verify-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, code })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return false;
+    return data.ok;
+  }
+
+  document.getElementById('tab-login').onclick = () => switchAuth('login');
+  document.getElementById('tab-register').onclick = () => switchAuth('register');
+
+  document.getElementById('register-role').onchange = (e) => {
+    const isStudent = e.target.value === 'Student';
+    document.querySelectorAll('.student-only').forEach(el => el.style.display = isStudent ? 'block' : 'none');
+    document.querySelectorAll('.teacher-only').forEach(el => el.style.display = isStudent ? 'none' : 'block');
+    document.getElementById('register-biometric-box').style.display = isStudent ? 'block' : 'none';
+  };
+
+  document.getElementById('login-role').onchange = (e) => {
+    const isStudent = e.target.value === 'Student';
+    document.getElementById('login-biometric-box').style.display = isStudent ? 'block' : 'none';
+    document.getElementById('login-otp-box').style.display = isStudent ? 'none' : 'block';
+    state.loginAttempts = 0;
+    state.loginBiometricVerified = false;
+    document.getElementById('login-attempts').textContent = 'Attempts: 0 / 3';
+  };
+
+  document.getElementById('register-send-otp').onclick = () => {
+    const email = normalizeEmail(document.getElementById('register-email').value.trim());
+    document.getElementById('register-email').value = email;
+    sendOtp('register', email);
+  };
+
+  document.getElementById('register-bio').onclick = () => {
+    state.registerBio = true;
+    document.getElementById('register-bio-status').textContent = 'Biometric enrolled.';
+  };
+
+  document.getElementById('login-bio').onclick = () => {
+    if (state.loginAttempts >= 3) return;
+    const ok = Math.random() > 0.3;
+    if (ok) {
+      document.getElementById('login-attempts').textContent = 'Biometric verified.';
+      state.loginAttempts = 0;
+      state.loginBiometricVerified = true;
+      toast('Biometric verified. You can login now.');
+    } else {
+      state.loginAttempts += 1;
+      document.getElementById('login-attempts').textContent = `Attempts: ${state.loginAttempts} / 3`;
+      if (state.loginAttempts >= 3) {
+        toast('Biometric failed. Try again later.');
+      }
+    }
+  };
+
+  document.getElementById('login-send-otp').onclick = () => {
+    const email = normalizeEmail(document.getElementById('login-identifier').value.trim());
+    document.getElementById('login-identifier').value = email;
+    sendOtp('login', email);
+  };
+
+  document.getElementById('register-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const role = document.getElementById('register-role').value;
+    if (role === 'Student' && !state.registerBio) { toast('Biometric enrollment required for students.'); return; }
+    const email = normalizeEmail(document.getElementById('register-email').value.trim());
+    const otp = document.getElementById('register-otp-input').value.trim();
+    const ok = await verifyOtp(email, otp);
+    if (!ok) { toast('OTP verification failed.'); return; }
+    const profile = {
+      id: genId('user'),
+      role,
+      name: document.getElementById('register-name').value.trim(),
+      phone: document.getElementById('register-phone').value.trim(),
+      email,
+      parentPhone: document.getElementById('register-parent')?.value.trim() || '',
+      college: document.getElementById('register-college')?.value.trim() || '',
+      course: document.getElementById('register-course')?.value.trim() || '',
+      dept: document.getElementById('register-dept')?.value.trim() || '',
+      biometricEnrolled: role === 'Student' && state.registerBio,
+      attendanceLogs: [],
+      streak: 0,
+      studyMinutes: 0,
+      quizScores: [],
+      weakTopics: {},
+      notifications: []
+    };
+    updateUser(profile);
+    setAuth(profile.id);
+    logAttendance(profile, 'Biometric');
+    showApp();
+  };
+
+  document.getElementById('login-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const role = document.getElementById('login-role').value;
+    const email = normalizeEmail(document.getElementById('login-identifier').value.trim());
+    if (!email) { toast('Enter a valid email.'); return; }
+    document.getElementById('login-identifier').value = email;
+    const user = state.users.find(u => u.role === role && u.email === email);
+    if (!user) { toast('User not found. Please register.'); return; }
+
+    if (role === 'Student') {
+      if (!state.loginBiometricVerified) {
+        toast('Biometric required.');
+        return;
+      }
+      logAttendance(user, 'Login');
+      setAuth(user.id);
+      showApp();
+      return;
+    }
+    const otpInput = document.getElementById('login-otp-input').value.trim();
+    const ok = await verifyOtp(email, otpInput);
+    if (!ok) { toast('OTP verification failed.'); return; }
+    setAuth(user.id);
+    showApp();
+  };
+}
+
+function showApp() {
+  document.getElementById('page-auth').classList.remove('on');
+  document.getElementById('page-app').classList.add('on');
+  renderAll();
+}
+
+function bindAppHandlers() {
+  document.getElementById('logout-btn').onclick = () => { clearAuth(); location.reload(); };
+  document.getElementById('modal-close').onclick = closeModal;
+  document.getElementById('brand-btn').onclick = () => { const user = getUser(); showPanel(user.role === 'Student' ? 's-dash' : 't-dash'); };
+  document.getElementById('warn-btn').onclick = () => { document.getElementById('warn-ov').classList.remove('on'); };
+
+  document.querySelectorAll('.sb-item').forEach(btn => { btn.onclick = () => showPanel(btn.dataset.panel); });
+  document.querySelectorAll('.tab-item').forEach(btn => { btn.onclick = () => showPanel(btn.dataset.panel); });
+
+  document.body.addEventListener('click', async (e) => {
+    const target = e.target;
+    if (!target.dataset.action) return;
+    const user = getUser();
+
+    if (target.dataset.action === 'goto') showPanel(target.dataset.panel);
+
+    if (target.dataset.action === 'join-room') {
+      openModal('Join Classroom', `
+        <div class="field"><label>Group Code</label><input id="join-code" placeholder="Enter code" /></div>
+        <button class="btn btn-p" id="join-submit">Join</button>
+      `);
+      setTimeout(() => {
+        document.getElementById('join-submit').onclick = () => {
+          const code = document.getElementById('join-code').value.trim();
+          const room = state.rooms.find(r => r.code === code);
+          if (!room) { toast('Invalid code'); return; }
+          if (!room.members.includes(user.id)) { room.members.push(user.id); updateRoom(room); }
+          closeModal();
+          renderStudentClassrooms(user);
+          toast('Joined classroom');
+        };
+      }, 0);
+    }
+
+    if (target.dataset.action === 'open-room') {
+      const room = state.rooms.find(r => r.id === target.dataset.room);
+      if (!room) return;
+      const materials = room.materials.map(m => `
+        <div class="list-item">
+          <div><div style="font-weight:600;">${m.title}</div><small>${m.fileName || m.url || 'No file'}</small></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-s" data-action="open-material" data-room="${room.id}" data-material="${m.id}">Open</button>
+            <button class="btn btn-g" data-action="download-material" data-room="${room.id}" data-material="${m.id}">Download</button>
+          </div>
+        </div>
+      `).join('') || '<div class="helper">No materials</div>';
+      const assignments = room.assignments.map(a => {
+        const submitted = a.submissions.find(s => s.userId === user.id);
+        return `
+          <div class="list-item">
+            <div><div style="font-weight:600;">${a.title}</div><small>Due ${formatDate(a.dueDate)}</small></div>
+            ${user.role === 'Teacher' ? `<span class="chip chip-b">${a.submissions.length} submissions</span>` : (submitted ? '<span class="chip chip-g">Submitted</span>' : `<button class="btn btn-p" data-action="submit-assignment" data-room="${room.id}" data-assign="${a.id}">Submit</button>`)}
+          </div>
+        `;
+      }).join('') || '<div class="helper">No assignments</div>';
+
+      openModal(room.name, `
+        <div class="card-sm" style="margin-bottom:12px;">
+          <div class="helper">${room.announcements.join(' · ') || 'No announcements'}</div>
+        </div>
+        <div class="card-sm" style="margin-bottom:12px;">
+          <div style="font-weight:700;margin-bottom:6px;">Materials</div>
+          <div class="list">${materials}</div>
+        </div>
+        <div class="card-sm">
+          <div style="font-weight:700;margin-bottom:6px;">Assignments</div>
+          <div class="list">${assignments}</div>
+        </div>
+      `);
+    }
+
+    if (target.dataset.action === 'open-material') {
+      const room = state.rooms.find(r => r.id === target.dataset.room);
+      if (!room) return;
+      const material = room.materials.find(m => m.id === target.dataset.material);
+      if (material) openMaterial(material, user);
+    }
+
+    if (target.dataset.action === 'download-material') {
+      const room = state.rooms.find(r => r.id === target.dataset.room);
+      if (!room) return;
+      const material = room.materials.find(m => m.id === target.dataset.material);
+      if (material) triggerDownload(material);
+    }
+
+    if (target.dataset.action === 'submit-assignment') {
+      const room = state.rooms.find(r => r.id === target.dataset.room);
+      if (!room) return;
+      const assign = room.assignments.find(a => a.id === target.dataset.assign);
+      if (!assign) return;
+      openModal('Submit Assignment', `
+        <div class="field"><label>Upload File</label><input type="file" id="assign-file" /></div>
+        <button class="btn btn-p" id="assign-submit">Submit</button>
+      `);
+      setTimeout(() => {
+        document.getElementById('assign-submit').onclick = () => {
+          assign.submissions.push({ userId: user.id, submittedAt: new Date().toISOString(), fileName: document.getElementById('assign-file').files[0]?.name || 'submission.pdf' });
+          updateRoom(room);
+          closeModal();
+          renderStudentAssignments(user);
+          toast('Assignment submitted');
+        };
+      }, 0);
+    }
+
+    if (target.dataset.action === 'study-tool') {
+      const tool = target.dataset.tool;
+      const output = document.getElementById('study-output');
+      if (!state.studyText) {
+        toast('Upload a PDF first.');
+        return;
+      }
+      if (output) {
+        output.style.display = 'block';
+        output.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">${tool}</div><div class="helper">Generating with AI...</div>`;
+      }
+      try {
+        const context = state.studyText.slice(0, 12000);
+        const res = await fetch(`${API_BASE}/api/study-tool`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tool, title: state.studyTitle || 'Study Material', text: context })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.error) {
+          const msg = data.error || 'AI request failed. Check API key and server logs.';
+          if (output) output.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">${tool}</div><div class="helper">${msg}</div>`;
+          return;
+        }
+        if (output) {
+          output.innerHTML = `
+            <div style="font-weight:700;margin-bottom:6px;">${tool}</div>
+            <div style="font-size:0.82rem;line-height:1.6;white-space:pre-wrap;">${data.content || 'AI returned empty content. Try another tool or a text-based PDF.'}</div>
+            ${data.audio ? `<audio controls style="margin-top:10px;width:100%"><source src="${data.audio}" type="audio/mpeg"></audio>` : ''}
+          `;
+        }
+      } catch (err) {
+        if (output) output.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">${tool}</div><div class="helper">AI generation failed. Try again.</div>`;
+      }
+    }
+    if (target.dataset.action === 'start-practice') startPractice();
+    if (target.dataset.action === 'start-exam') startExam(target.dataset.exam);
+    if (target.dataset.action === 'join-live') joinLiveQuiz(user);
+
+    if (target.dataset.action === 'start-practical') {
+      const box = document.getElementById('practical-status');
+      box.textContent = 'Recording started. Performing practical...';
+      setTimeout(() => { box.textContent = 'Recording uploaded. Teacher notified.'; toast('Practical submitted'); }, 2000);
+    }
+
+    if (target.dataset.action === 'create-room') {
+      openModal('Create Room', `
+        <div class="field"><label>Room Name</label><input id="new-room-name" /></div>
+        <button class="btn btn-p" id="create-room-submit">Create</button>
+      `);
+      setTimeout(() => {
+        document.getElementById('create-room-submit').onclick = () => {
+          const roomName = document.getElementById('new-room-name').value.trim();
+          if (!roomName) return;
+          const room = { id: genId('room'), name: roomName, code: `SB-${Math.floor(1000 + Math.random()*9000)}`, teacherId: user.id, members: [user.id], materials: [], assignments: [], announcements: [] };
+          state.rooms.push(room); save(STORAGE_KEYS.rooms, state.rooms);
+          closeModal(); renderTeacherClassrooms(user); toast('Room created');
+        };
+      }, 0);
+    }
+
+    if (target.dataset.action === 'add-material') {
+      const room = state.rooms.find(r => r.id === target.dataset.room); if (!room) return;
+      openModal('Upload Material', `
+        <div class="field"><label>Title</label><input id="mat-title" /></div>
+        <div class="field"><label>URL (optional)</label><input id="mat-url" /></div>
+        <div class="field"><label>Upload PDF</label><input type="file" id="mat-file" accept="application/pdf" /></div>
+        <button class="btn btn-p" id="mat-submit">Upload</button>
+      `);
+      setTimeout(() => {
+        document.getElementById('mat-submit').onclick = () => {
+          const title = document.getElementById('mat-title').value.trim();
+          const url = document.getElementById('mat-url').value.trim();
+          const file = document.getElementById('mat-file').files[0];
+          if (!title && !url && !file) { toast('Provide a title or file.'); return; }
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              room.materials.push({ id: genId('mat'), title: title || file.name, url: reader.result, mimeType: file.type, fileName: file.name });
+              updateRoom(room); closeModal(); renderTeacherClassrooms(user); toast('Material uploaded');
+            };
+            reader.readAsDataURL(file);
+          } else {
+            room.materials.push({ id: genId('mat'), title: title || 'Material', url, mimeType: url.toLowerCase().includes('pdf') ? 'application/pdf' : 'link', fileName: title || 'material' });
+            updateRoom(room); closeModal(); renderTeacherClassrooms(user); toast('Material added');
+          }
+        };
+      }, 0);
+    }
+
+    if (target.dataset.action === 'add-assignment') {
+      const room = state.rooms.find(r => r.id === target.dataset.room); if (!room) return;
+      openModal('Add Assignment', `
+        <div class="field"><label>Title</label><input id="assign-title" /></div>
+        <div class="field"><label>Due Date</label><input id="assign-due" type="date" /></div>
+        <button class="btn btn-p" id="assign-submit">Create</button>
+      `);
+      setTimeout(() => {
+        document.getElementById('assign-submit').onclick = () => {
+          const title = document.getElementById('assign-title').value.trim();
+          const due = document.getElementById('assign-due').value;
+          if (!title || !due) return;
+          room.assignments.push({ id: genId('assign'), title, dueDate: new Date(due).toISOString(), submissions: [] });
+          updateRoom(room); closeModal(); renderTeacherClassrooms(user); toast('Assignment posted');
+        };
+      }, 0);
+    }
+
+    if (target.dataset.action === 'generate-quiz') {
+      const roomId = document.getElementById('quiz-room').value;
+      const questions = shuffleQuestions(sampleQuestions).slice(0, 5);
+      document.getElementById('quiz-editor').innerHTML = questions.map(q => `
+        <div class="card-sm" style="margin-top:10px;">
+          <div style="font-weight:700;">${q.q}</div>
+          <div class="helper">Correct: ${q.opts[q.a]}</div>
+        </div>
+      `).join('') + '<button class="btn btn-p" data-action="publish-quiz" data-room="'+roomId+'">Publish Quiz</button>';
+    }
+
+    if (target.dataset.action === 'publish-quiz') {
+      const roomId = target.dataset.room;
+      state.quizzes.push({ id: genId('quiz'), roomId, questions: shuffleQuestions(sampleQuestions).slice(0,5), approved: true });
+      save(STORAGE_KEYS.quizzes, state.quizzes);
+      toast('Quiz published');
+    }
+
+    if (target.dataset.action === 'schedule-exam') {
+      const roomId = document.getElementById('exam-room').value;
+      const title = document.getElementById('exam-title').value.trim() || 'Scheduled Exam';
+      const date = document.getElementById('exam-date').value;
+      const duration = Number(document.getElementById('exam-duration').value) || 30;
+      if (!date) { toast('Pick a date'); return; }
+      state.exams.push({ id: genId('exam'), roomId, title, startAt: new Date(date).toISOString(), duration, questions: shuffleQuestions(sampleQuestions).slice(0,5) });
+      save(STORAGE_KEYS.exams, state.exams);
+      toast('Exam scheduled');
+    }
+
+    if (target.dataset.action === 'toggle-live') {
+      const roomId = document.getElementById('live-room').value;
+      if (!state.liveQuiz.active) { state.liveQuiz = { active: true, roomId, questionIndex: 0, leaderboard: {} }; toast('Live quiz started'); }
+      else { state.liveQuiz.active = false; toast('Live quiz ended'); }
+      save(STORAGE_KEYS.liveQuiz, state.liveQuiz);
+      renderTeacherLive(user);
+      renderStudentQuizzes();
+    }
+
+    if (target.dataset.action === 'export-attendance' || target.dataset.action === 'export-performance' || target.dataset.action === 'export-viva' || target.dataset.action === 'export-risk') {
+      toast('Report exported (simulated).');
+    }
+  });
+
+  document.body.addEventListener('change', async (e) => {
+    const target = e.target;
+    if (target.id === 'study-upload') {
+      const file = target.files?.[0];
+      if (!file) return;
+      if (!window.pdfjsLib) { toast('PDF parser not loaded.'); return; }
+      toast('Parsing PDF...');
+      try {
+        const text = await extractPdfText(file);
+        state.studyText = text;
+        state.studyTitle = file.name;
+        state.studyChunks = chunkText(text);
+        const output = document.getElementById('study-output');
+        if (output) {
+          output.style.display = 'block';
+          const note = text.length < 30 ? 'This PDF has little or no selectable text. Use a text-based PDF.' : `Parsed ${text.length} characters from ${file.name}. Choose a tool above.`;
+          output.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">PDF Ready</div><div class="helper">${note}</div>`;
+        }
+        toast('PDF ready');
+      } catch (err) {
+        toast('PDF parsing failed.');
+      }
+    }
+  });
+}
+
+function startPractice() {
+  const user = getUser();
+  const zone = document.getElementById('practice-zone');
+  const questions = shuffleQuestions(sampleQuestions).slice(0, 3);
+  zone.innerHTML = questions.map((q, idx) => `
+    <div class="card-sm" style="margin-bottom:10px;">
+      <div style="font-weight:700;margin-bottom:6px;">Q${idx+1}. ${q.q}</div>
+      ${q.opts.map((o,i)=>`<div><label><input type="radio" name="pq${idx}" value="${i}"/> ${o}</label></div>`).join('')}
+    </div>
+  `).join('') + '<button class="btn btn-p" id="practice-submit">Submit Practice</button>';
+  document.getElementById('practice-submit').onclick = () => {
+    let score = 0;
+    questions.forEach((q, idx) => {
+      const chosen = document.querySelector(`input[name="pq${idx}"]:checked`);
+      if (chosen && Number(chosen.value) === q.a) score += 1;
+      else user.weakTopics[q.topic] = (user.weakTopics[q.topic] || 0) + 1;
+    });
+    const percent = Math.round((score / questions.length) * 100);
+    user.quizScores.push(percent);
+    updateUser(user);
+    zone.innerHTML = `<div class="card-sm"><div style="font-weight:700;">Score: ${percent}%</div><div class="helper">Weak topics updated. Next attempt will adapt.</div></div>`;
+  };
+}
+
+function startExam(examId) {
+  const exam = state.exams.find(e => e.id === examId);
+  if (!exam) return;
+  let idx = 0; let warnings = 0; let answers = [];
+  const questions = shuffleQuestions(exam.questions);
+
+  function renderQuestion() {
+    const q = questions[idx];
+    openModal(exam.title, `
+      <div class="card-sm" style="margin-bottom:10px;">
+        <div class="helper">Question ${idx+1} / ${questions.length}</div>
+        <div style="font-weight:700;margin-top:6px;">${q.q}</div>
+      </div>
+      <div class="list">
+        ${q.opts.map((o,i)=>`<button class="btn btn-s" data-action="exam-answer" data-index="${i}">${o}</button>`).join('')}
+      </div>
+      <div class="helper" id="exam-warning">Warnings: ${warnings} / 3</div>
+    `, { hideClose: true });
+  }
+
+  function submitExam() {
+    closeModal();
+    const score = answers.filter((ans, i) => ans === questions[i].a).length;
+    const percent = Math.round((score / questions.length) * 100);
+    const user = getUser();
+    user.quizScores.push(percent); updateUser(user);
+    toast(`Exam submitted. Score ${percent}%`);
+  }
+
+  const visHandler = () => {
+    if (document.hidden) {
+      warnings += 1;
+      document.getElementById('warn-num').textContent = warnings;
+      document.getElementById('warn-body').innerHTML = warnings >= 3
+        ? 'Three switches detected. Exam is being auto-submitted.'
+        : `You left the exam window. Warning <strong>${warnings}</strong> of 3.`;
+      document.getElementById('warn-ov').classList.add('on');
+      const warn = document.getElementById('exam-warning');
+      if (warn) warn.textContent = `Warnings: ${warnings} / 3`;
+      if (warnings >= 3) setTimeout(submitExam, 1200);
+    }
+  };
+
+  document.addEventListener('visibilitychange', visHandler, { once: false });
+  renderQuestion();
+
+  const examHandler = (e) => {
+    if (!e.target.dataset.action || e.target.dataset.action !== 'exam-answer') return;
+    answers[idx] = Number(e.target.dataset.index);
+    idx += 1;
+    if (idx >= questions.length) {
+      document.body.removeEventListener('click', examHandler);
+      document.removeEventListener('visibilitychange', visHandler);
+      submitExam();
+    } else {
+      renderQuestion();
+    }
+  };
+  document.body.addEventListener('click', examHandler);
+}
+
+function joinLiveQuiz(user) {
+  const live = state.liveQuiz;
+  if (!live.active) return;
+  const q = shuffleQuestions(sampleQuestions)[0];
+  openModal('Live Quiz', `
+    <div class="card-sm" style="margin-bottom:10px;">
+      <div class="helper">Live Question</div>
+      <div style="font-weight:700;margin-top:6px;">${q.q}</div>
+    </div>
+    <div class="list">
+      ${q.opts.map((o,i)=>`<button class="btn btn-s" data-action="live-answer" data-index="${i}">${o}</button>`).join('')}
+    </div>
+  `, { hideClose: true });
+
+  const liveHandler = (e) => {
+    if (!e.target.dataset.action || e.target.dataset.action !== 'live-answer') return;
+    const ans = Number(e.target.dataset.index);
+    const correct = ans === q.a;
+    state.liveQuiz.leaderboard[user.id] = (state.liveQuiz.leaderboard[user.id] || 0) + (correct ? 10 : 0);
+    save(STORAGE_KEYS.liveQuiz, state.liveQuiz);
+    closeModal();
+    toast(correct ? 'Correct! +10 points' : 'Incorrect');
+    document.body.removeEventListener('click', liveHandler);
+    renderLiveLeaderboard();
+  };
+  document.body.addEventListener('click', liveHandler);
+}
+
+function renderLiveLeaderboard() {
+  const live = state.liveQuiz;
+  const board = Object.entries(live.leaderboard).sort((a,b)=>b[1]-a[1]);
+  const container = document.getElementById('live-leaderboard');
+  if (!container) return;
+  container.innerHTML = board.length ? `
+    <div class="card-sm" style="margin-top:10px;">
+      <div style="font-weight:700;margin-bottom:6px;">Leaderboard</div>
+      ${board.map(([id,score],idx)=>`<div class="list-item"><div>${idx+1}. ${state.users.find(u=>u.id===id)?.name || 'Student'}</div><span class="chip chip-b">${score} pts</span></div>`).join('')}
+    </div>
+  ` : '';
+}
+
+function renderVivaZone() {
+  const zone = document.getElementById('viva-zone');
+  if (!zone) return;
+  const questions = [
+    'What is the physical significance of gradient?',
+    'Explain divergence with a real-world example.',
+    'What does curl represent in a vector field?'
+  ];
+  let index = 0;
+  zone.innerHTML = `
+    <div class="card-sm" style="margin-bottom:10px;">
+      <div class="helper">AI Viva Question</div>
+      <div style="font-weight:700;margin-top:6px;" id="viva-question">${questions[0]}</div>
+    </div>
+    <div class="field"><label>Answer (transcribed)</label><input id="viva-answer" placeholder="Speak to answer" /></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <button class="btn btn-s" id="viva-start">Start Recording</button>
+      <button class="btn btn-s" id="viva-stop" disabled>Stop & Transcribe</button>
+    </div>
+    <div class="helper" id="viva-status">Mic will ask permission on start.</div>
+    <button class="btn btn-p" id="viva-submit">Submit Answer</button>
+  `;
+
+  let mediaRecorder = null;
+  let chunks = [];
+
+  document.getElementById('viva-start').onclick = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      mediaRecorder.onstop = async () => {
+        const blob = new Blob(chunks, { type: 'audio/webm' });
+        document.getElementById('viva-status').textContent = 'Transcribing...';
+        try {
+          const base64 = await blobToBase64(blob);
+          const res = await fetch(`${API_BASE}/api/transcribe`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ audioBase64: base64, mimeType: 'audio/webm' })
+          });
+          const data = await res.json();
+          document.getElementById('viva-answer').value = data.text || '';
+          document.getElementById('viva-status').textContent = 'Transcription ready.';
+        } catch (err) {
+          document.getElementById('viva-status').textContent = 'Transcription failed. Try again.';
+        }
+      };
+      mediaRecorder.start();
+      document.getElementById('viva-status').textContent = 'Recording...';
+      document.getElementById('viva-start').disabled = true;
+      document.getElementById('viva-stop').disabled = false;
+    } catch (err) {
+      document.getElementById('viva-status').textContent = 'Microphone permission denied.';
+    }
+  };
+
+  document.getElementById('viva-stop').onclick = () => {
+    if (!mediaRecorder) return;
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(t => t.stop());
+    document.getElementById('viva-start').disabled = false;
+    document.getElementById('viva-stop').disabled = true;
+  };
+
+  document.getElementById('viva-submit').onclick = () => {
+    index += 1;
+    if (index >= questions.length) { zone.innerHTML = '<div class="card-sm">Viva completed. Teacher will finalize marks.</div>'; return; }
+    document.getElementById('viva-question').textContent = questions[index];
+    document.getElementById('viva-answer').value = '';
+    document.getElementById('viva-status').textContent = 'Ready for next answer.';
+  };
+}
+
+function showLogin() {
+  document.getElementById('page-auth').classList.add('on');
+  document.getElementById('page-app').classList.remove('on');
+}
+
+function init() {
+  hydrate();
+  handleAuthUI();
+  bindAppHandlers();
+  if (state.authToken && state.currentUserId) { showApp(); } else { showLogin(); }
+}
+
+window.addEventListener('beforeunload', () => { clearAuth(); });
+window.addEventListener('pagehide', () => { clearAuth(); });
+
+function showApp() {
+  document.getElementById('page-auth').classList.remove('on');
+  document.getElementById('page-app').classList.add('on');
+  renderAll();
+}
+
+init();
+</script>
+</body>
+</html>
